@@ -234,8 +234,9 @@ def compute_black_litterman_estimates(returns_df):
     features = global_indicators[returns_df.columns].loc[returns_df.index]
     
     Lambda, B, intercepts = perform_rolling_training(returns_df, features, returns_df.index[0], returns_df.index[-1])
-    adjusted_covariance = sample_covariance + np.linalg.pinv(np.linalg.pinv(sample_covariance * tau) + identity_matrix.T @ np.linalg.pinv(Lambda) @ identity_matrix)
-    adjusted_mean = adjusted_covariance @ (np.linalg.pinv(sample_covariance * tau) @ prior_mean + identity_matrix.T @ np.linalg.pinv(Lambda) @ (intercepts + B @ features.mean()))
+    posterior_covariance = np.linalg.pinv(np.linalg.pinv(sample_covariance * tau) + identity_matrix.T @ np.linalg.pinv(Lambda) @ identity_matrix)
+    adjusted_covariance = sample_covariance + posterior_covariance
+    adjusted_mean = posterior_covariance @ (np.linalg.pinv(sample_covariance * tau) @ prior_mean + identity_matrix.T @ np.linalg.pinv(Lambda) @ (intercepts + B @ features.mean()))
     return adjusted_mean, adjusted_covariance
 
 def optimize_mean_variance_portfolio(returns_df):

@@ -200,7 +200,8 @@ def compute_black_litterman_estimates(
     mstack = _feature_mean_vector(aligned_feats, list(returns_df.columns), num_indicators)
 
     rhs = Sigma_tau_inv @ mu + I.T @ Lambda_inv @ (beta + B @ mstack)
-    adjusted_mean = adjusted_cov @ rhs
+    # Posterior mean uses the posterior covariance; adjusted_cov is the predictive covariance.
+    adjusted_mean = middle_inv @ rhs
 
     return adjusted_mean, adjusted_cov
 
